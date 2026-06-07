@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tech Empire V3 Neon</title>
+<style>
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:linear-gradient(135deg,#050510,#0f0026,#001f3f);
+color:white;
+overflow-x:hidden;
+}
+body::before{
+content:'';
+position:fixed;
+inset:0;
+background:
+radial-gradient(circle at 20% 20%, rgba(0,255,255,.15), transparent 25%),
+radial-gradient(circle at 80% 30%, rgba(255,0,255,.15), transparent 25%),
+radial-gradient(circle at 50% 80%, rgba(0,255,128,.15), transparent 25%);
+pointer-events:none;
+}
+.container{max-width:1200px;margin:auto;padding:20px}
+h1{
+text-align:center;
+font-size:48px;
+color:#00ffff;
+text-shadow:0 0 20px #00ffff;
+}
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+gap:15px;
+}
+.card{
+background:rgba(255,255,255,.05);
+border:1px solid rgba(0,255,255,.25);
+backdrop-filter:blur(12px);
+padding:15px;
+border-radius:20px;
+box-shadow:0 0 20px rgba(0,255,255,.15);
+}
+.money{
+font-size:36px;
+font-weight:bold;
+color:#00ff88;
+text-shadow:0 0 15px #00ff88;
+}
+button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:12px;
+font-weight:bold;
+cursor:pointer;
+margin-top:8px;
+}
+.main{background:#00ff88}
+.up{background:#00c8ff}
+.shop{background:#ff00ff;color:white}
+.progress{height:18px;background:#111;border-radius:20px;overflow:hidden}
+.bar{height:100%;background:#00ffff;width:0%}
+.log{max-height:200px;overflow:auto}
+.invItem{
+padding:8px;
+margin:5px 0;
+background:rgba(255,255,255,.05);
+border-radius:8px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🚀 TECH EMPIRE V3</h1>
+
+<div class="grid">
+
+<div class="card">
+<h2>💰 Tài sản</h2>
+<div class="money" id="money"></div>
+<p>Thu nhập: <span id="income"></span> VNĐ/giây</p>
+<button class="main" onclick="earn()">💵 Kiếm tiền</button>
+</div>
+
+<div class="card">
+<h2>🖥️ Thiết bị</h2>
+<p id="device"></p>
+<p>Cấp: <span id="level"></span></p>
+<p>Giá nâng cấp: <span id="price"></span></p>
+<button class="up" onclick="upgrade()">⬆️ Nâng cấp</button>
+</div>
+
+<div class="card">
+<h2>⭐ Người chơi</h2>
+<p>Level: <span id="playerLevel"></span></p>
+<div class="progress"><div class="bar" id="xpBar"></div></div>
+<p id="xpText"></p>
+</div>
+
+<div class="card">
+<h2>🏪 Shop</h2>
+<button class="shop" onclick="buy(100000,1.2,'🔋 Pin Neon')">🔋 Pin Neon</button>
+<button class="shop" onclick="buy(500000,1.5,'💾 RAM RGB')">💾 RAM RGB</button>
+<button class="shop" onclick="buy(2000000,2,'⚙️ CPU Quantum')">⚙️ CPU Quantum</button>
+</div>
+
+<div class="card">
+<h2>🎒 Kho đồ</h2>
+<div id="inventory"></div>
+</div>
+
+<div class="card">
+<h2>🎁 Quà hằng ngày</h2>
+<button class="main" onclick="dailyReward()">Nhận quà</button>
+</div>
+
+<div class="card">
+<h2>📖 Cốt truyện</h2>
+<p id="story"></p>
+</div>
+
+<div class="card">
+<h2>📜 Nhật ký</h2>
+<div class="log" id="log"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+let money=+localStorage.money||50000;
+let level=+localStorage.level||1;
+let multi=+localStorage.multi||1;
+let xp=+localStorage.xp||0;
+let playerLevel=+localStorage.playerLevel||1;
+let inventory=JSON.parse(localStorage.inventory||"[]");
+
+const devices=["📱 Điện thoại cũ","📱 Smartphone","💻 Laptop","🖥️ PC Gaming","🖥️ Workstation","🏢 Máy Chủ","🏭 Data Center","🧠 Siêu Máy Tính","🌐 Internet Toàn Cầu","🚀 Đế Chế Công Nghệ"];
+const income=[1000,10000,100000,1000000,10000000,100000000,1000000000,10000000000,100000000000,1000000000000];
+const stories=[
+"Bạn bắt đầu với chiếc điện thoại cũ.",
+"Bạn đã nâng cấp smartphone.",
+"Bạn bước vào thế giới công nghệ.",
+"PC đầu tiên mở ra cơ hội.",
+"Bạn xây đội ngũ riêng.",
+"Máy chủ đầu tiên hoạt động.",
+"Doanh nghiệp tăng trưởng mạnh.",
+"Siêu máy tính được kích hoạt.",
+"Bạn kiểm soát internet.",
+"Bạn là ông trùm công nghệ."
+];
+
+function fmt(n){return Math.floor(n).toLocaleString('vi-VN')}
+
+function save(){
+localStorage.money=money;
+localStorage.level=level;
+localStorage.multi=multi;
+localStorage.xp=xp;
+localStorage.playerLevel=playerLevel;
+localStorage.inventory=JSON.stringify(inventory);
+}
+
+function log(t){
+document.getElementById("log").innerHTML="<p>"+t+"</p>"+document.getElementById("log").innerHTML;
+}
+
+function ui(){
+document.getElementById("money").innerText=fmt(money)+" VNĐ";
+document.getElementById("income").innerText=fmt(income[level-1]*multi);
+document.getElementById("device").innerText=devices[level-1];
+document.getElementById("level").innerText=level;
+document.getElementById("price").innerText=fmt(500000*Math.pow(10,level-1))+" VNĐ";
+document.getElementById("story").innerText=stories[level-1];
+document.getElementById("playerLevel").innerText=playerLevel;
+document.getElementById("xpText").innerText=xp+"/100 XP";
+document.getElementById("xpBar").style.width=xp+"%";
+document.getElementById("inventory").innerHTML=inventory.map(i=>'<div class="invItem">'+i+'</div>').join('')||"Trống";
+save();
+}
+
+function gainXP(v){
+xp+=v;
+if(xp>=100){
+xp=0;
+playerLevel++;
+log("⭐ Lên cấp người chơi "+playerLevel);
+}
+}
+
+function earn(){
+money+=income[level-1]*multi;
+gainXP(5);
+ui();
+}
+
+function buy(price,bonus,name){
+if(money<price)return alert("Không đủ tiền!");
+money-=price;
+multi*=bonus;
+inventory.push(name);
+log("🛒 Mua "+name);
+ui();
+}
+
+function upgrade(){
+let cost=500000*Math.pow(10,level-1);
+if(level<devices.length && money>=cost){
+money-=cost;
+level++;
+log("🚀 Mở khóa "+devices[level-1]);
+ui();
+}
+}
+
+function dailyReward(){
+let last=+localStorage.daily||0;
+if(Date.now()-last<86400000){
+alert("Đã nhận hôm nay!");
+return;
+}
+money+=1000000;
+localStorage.daily=Date.now();
+log("🎁 Nhận quà hằng ngày");
+ui();
+}
+
+setInterval(()=>{
+money+=income[level-1]*multi;
+gainXP(1);
+ui();
+},1000);
+
+ui();
+</script>
+</body>
+  </html>
